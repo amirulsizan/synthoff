@@ -9,7 +9,7 @@ import { downloadBlob, safeFileStem } from "@/utils/download";
 
 export function ExportButtons({ report }: { report: InspectionReport }) {
   const [busy, setBusy] = useState(false);
-  const stem = `pixelproof-${safeFileStem(report.file.name)}-${report.id.slice(0, 8)}`;
+  const stem = `synthoff-${safeFileStem(report.file.name)}-${report.id.slice(0, 8)}`;
   return (
     <div className="flex flex-wrap gap-2">
       <Button

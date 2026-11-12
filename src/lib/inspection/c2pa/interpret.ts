@@ -1,6 +1,6 @@
 /**
  * Module A: interprets a C2PA manifest store (as returned by the
- * c2pa-web SDK) into PixelProof findings. Pure function; unit-testable.
+ * c2pa-web SDK) into SynthOff findings. Pure function; unit-testable.
  */
 import type { C2paState, Finding, MetadataField, ModuleResult } from "@/types/inspection";
 import { dedupeFindings, softwareFindings, statusFromFindings } from "../findings";
@@ -64,11 +64,11 @@ const CODE_EXPLANATIONS: [RegExp, string][] = [
   [/dataHash\.mismatch|bmffHash\.mismatch|boxesHash\.mismatch/i, "The image bytes no longer match what was signed. The file was changed after the credential was created (for example re-exported, recompressed or metadata-edited)."],
   [/hashedURI\.mismatch/i, "An assertion was altered after signing."],
   [/claimSignature\.mismatch/i, "The claim signature does not verify."],
-  [/signingCredential\.untrusted/i, "The signing certificate is not on a trust list available to PixelProof offline. This does not mean the signature is forged."],
+  [/signingCredential\.untrusted/i, "The signing certificate is not on a trust list available to SynthOff offline. This does not mean the signature is forged."],
   [/signingCredential\.expired/i, "The signing certificate had expired when the claim was signed."],
   [/signingCredential\.revoked/i, "The signing certificate has been revoked."],
   [/timeStamp/i, "A problem was found with the trusted timestamp."],
-  [/manifest\.inaccessible|remote/i, "The manifest is stored remotely. PixelProof does not fetch remote resources, so it cannot be read."],
+  [/manifest\.inaccessible|remote/i, "The manifest is stored remotely. SynthOff does not fetch remote resources, so it cannot be read."],
   [/ingredient/i, "A problem was found in an ingredient's manifest."],
 ];
 
@@ -127,7 +127,7 @@ export function interpretC2pa(input: C2paInput): ModuleResult {
   const base = { id: "c2pa" as const, title: "Content Credentials (C2PA)" };
   const limitations = [
     "The absence of a C2PA manifest is not evidence of human creation: most software does not write one, and most platforms strip them.",
-    "Signer trust is not evaluated offline. PixelProof checks the manifest's integrity and signature, but not whether the signer is on an official trust list.",
+    "Signer trust is not evaluated offline. SynthOff checks the manifest's integrity and signature, but not whether the signer is on an official trust list.",
     "Remote manifests are never fetched, to keep your image and its identifiers on your device.",
   ];
   const { store, native } = input;

@@ -263,7 +263,7 @@ function extractWebp(b: Uint8Array, out: MetadataBlocks): void {
 }
 
 /**
- * Best-effort byte scan for formats PixelProof does not structurally parse
+ * Best-effort byte scan for formats SynthOff does not structurally parse
  * (HEIC, AVIF, GIF…) or for damaged files.
  */
 function scanFallback(b: Uint8Array, out: MetadataBlocks, opts: { exif: boolean }): void {

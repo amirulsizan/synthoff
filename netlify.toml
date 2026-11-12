@@ -1,0 +1,43 @@
+# Netlify: static export from out/.
+# Security headers (CSP etc.) come from out/_headers, written by scripts/postbuild.mjs.
+# Netlify sets CONTEXT at build time; anything other than "production"
+# (deploy previews, branch deploys) is built with noindex and a disallow-all robots.txt.
+
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_PUBLIC_SITE_URL = "https://synthoff.com"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# One canonical host: www and the Netlify subdomain redirect to the apex domain.
+[[redirects]]
+  from = "https://www.synthoff.com/*"
+  to = "https://synthoff.com/:splat"
+  status = 301
+  force = true
+
+# Synth Off moved from /no-synth/ to the home page.
+[[redirects]]
+  from = "/no-synth/*"
+  to = "/"
+  status = 301
+
+# Content-hashed build assets never change.
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# The service worker must always be revalidated so updates roll out.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

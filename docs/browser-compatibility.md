@@ -1,6 +1,6 @@
 # Browser compatibility
 
-PixelProof targets current evergreen browsers. It must be served over HTTPS or
+SynthOff targets current evergreen browsers. It must be served over HTTPS or
 from `localhost`, because Web Crypto (SHA-256) and service workers require a
 secure context.
 
@@ -12,8 +12,8 @@ secure context.
 | `OffscreenCanvas` (2D) in workers | Pixel analysis, ELA, pixel diff, re-encode | 69+ | 105+ | 16.4+ |
 | `createImageBitmap` in workers | Decoding | ✓ | ✓ | 15+ |
 | `DecompressionStream("deflate")` | Compressed PNG text chunks | 80+ | 113+ | 16.4+ |
-| `convertToBlob({type:"image/webp"})` | WebP re-encode | ✓ | ✓ | Not supported; PixelProof reports this clearly |
-| IndexedDB | Optional history | ✓ | ✓ | ✓ |
+| `convertToBlob({type:"image/webp"})` | WebP output in the Metadata Cleaner and Synth Off | ✓ | ✓ | Not supported; SynthOff reports this clearly |
+| WebAssembly (libwebp, pdf.js decoders) | Convert: WebP encoding works in every browser, Safari included | ✓ | ✓ | ✓ |
 | Service workers | Offline use | ✓ | ✓ | ✓ |
 
 **Recommended minimum:** Chrome/Edge 114, Firefox 115, Safari 16.4.

@@ -5,7 +5,11 @@ import { ImageUp, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface DropZoneProps {
-  onFile: (file: File) => void;
+  onFile?: (file: File) => void;
+  /** Multi-file mode: receives every selected or dropped file. */
+  onFiles?: (files: File[]) => void;
+  /** Overrides the default image accept list. */
+  accept?: string;
   title?: string;
   hint?: string;
   compact?: boolean;
@@ -21,28 +25,31 @@ export const ACCEPT = "image/jpeg,image/png,image/webp,image/gif,image/tiff,imag
  * Drag-and-drop / file-picker. Files are read with the File API only; there is
  * no <form>, no upload endpoint, and no network request.
  */
-export function DropZone({ onFile, title, hint, compact, disabled, acceptPaste, testId = "file-input" }: DropZoneProps) {
+export function DropZone({ onFile, onFiles, accept = ACCEPT, title, hint, compact, disabled, acceptPaste, testId = "file-input" }: DropZoneProps) {
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
 
   const pick = useCallback(
     (files: FileList | null | undefined) => {
-      const f = files?.[0];
-      if (f && !disabled) onFile(f);
+      if (disabled || !files?.length) return;
+      if (onFiles) onFiles([...files]);
+      else onFile?.(files[0]);
     },
-    [onFile, disabled],
+    [onFile, onFiles, disabled],
   );
 
   useEffect(() => {
     if (!acceptPaste || disabled) return;
     const onPaste = (e: ClipboardEvent) => {
-      const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith("image/"));
-      if (file) onFile(file);
+      const files = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith("image/"));
+      if (!files.length) return;
+      if (onFiles) onFiles(files);
+      else onFile?.(files[0]);
     };
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
-  }, [acceptPaste, disabled, onFile]);
+  }, [acceptPaste, disabled, onFile, onFiles]);
 
   return (
     <label
@@ -83,7 +90,8 @@ export function DropZone({ onFile, title, hint, compact, disabled, acceptPaste, 
         id={id}
         data-testid={testId}
         type="file"
-        accept={ACCEPT}
+        accept={accept}
+        multiple={!!onFiles}
         className="sr-only"
         disabled={disabled}
         onChange={(e) => {

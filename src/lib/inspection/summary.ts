@@ -129,7 +129,7 @@ export function buildSummary(modules: ModuleResult[], hasAnyMetadata: boolean): 
       code: "no-relevant-ai-metadata",
       title: "No relevant AI-origin metadata detected",
       explanation:
-        "PixelProof found no AI declarations in this file's metadata. If a platform still labelled it, the label may have come from a signal that cannot be seen in metadata (such as an invisible watermark or the platform's own classifier), from a different version of the file than the one inspected here, or from a disclosure made during upload.",
+        "SynthOff found no AI declarations in this file's metadata. If a platform still labelled it, the label may have come from a signal that cannot be seen in metadata (such as an invisible watermark or the platform's own classifier), from a different version of the file than the one inspected here, or from a disclosure made during upload.",
       evidence: [],
     });
   }
@@ -151,7 +151,7 @@ export function buildSummary(modules: ModuleResult[], hasAnyMetadata: boolean): 
       title: synthAi.length ? "SynthID watermark reported by Google's checker" : "SynthID checked with Google's official checker",
       explanation: synthAi.length
         ? "You recorded that Google's official checker found a SynthID watermark. Meta has said it may use invisible watermarks as well as metadata, so this is a plausible reason for an AI label, and it cannot be removed by cleaning metadata."
-        : `${f?.explanation ?? ""} PixelProof did not run this check itself; the result is as you recorded it.`,
+        : `${f?.explanation ?? ""} SynthOff did not run this check itself; the result is as you recorded it.`,
       evidence: f ? [describe(f)] : [],
     });
   } else {
@@ -159,7 +159,7 @@ export function buildSummary(modules: ModuleResult[], hasAnyMetadata: boolean): 
       code: "synthid-unavailable",
       title: "SynthID verification unavailable",
       explanation:
-        "SynthID is an invisible pixel watermark. It cannot be read from metadata, and Google's detectors do not run locally, so PixelProof did not check it. You can check it yourself with Google's official SynthID Detector from the SynthID module.",
+        "SynthID is an invisible pixel watermark. It cannot be read from metadata, and Google's detectors do not run locally, so SynthOff did not check it. You can check it yourself with Google's official SynthID Detector from the SynthID module.",
       evidence: [],
     });
   }

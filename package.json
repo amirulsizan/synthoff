@@ -1,5 +1,5 @@
 {
-  "name": "pixelproof",
+  "name": "synthoff",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -14,18 +14,23 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "postinstall": "node scripts/copy-vendor.mjs",
-    "postbuild": "node scripts/postbuild.mjs"
+    "postbuild": "node scripts/postbuild.mjs",
+    "brand:images": "node scripts/brand-images.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@contentauth/c2pa-web": "^0.17.0",
+    "@jsquash/webp": "1.5.0",
+    "ag-psd": "34.1.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "fflate": "0.8.3",
     "geist": "^1.9.2",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.72.0",
     "next": "16.4.6",
     "next-themes": "^0.4.6",
+    "pdfjs-dist": "6.4.299",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "shadcn": "^4.23.0",

@@ -1,6 +1,6 @@
 # Privacy architecture
 
-PixelProof is built so that image bytes never leave the user's device.
+SynthOff is built so that image bytes never leave the user's device.
 This document describes how that is enforced, what is verified automatically,
 and where the limits are.
 
@@ -47,7 +47,7 @@ File picker / drag-and-drop / paste
    - Blocks any cross-origin request, and any request with a binary body
      (Blob, ArrayBuffer, typed array, FormData, stream) even to the same origin.
    - Logs all network activity (including `PerformanceObserver` resource
-     entries and CSP violations) for the live log on the Privacy page.
+     entries and CSP violations), which drives the privacy indicator.
 3. **Persistent privacy indicator.** "100% local processing. Your images stay
    on your device." appears only while the guard is active and no
    cross-origin or blocked request has been observed. Otherwise it changes to a
@@ -56,6 +56,18 @@ File picker / drag-and-drop / paste
    if source code gains an API route, a server action, a `fetch`/XHR/beacon
    call, a remote URL, or a hosting config whose CSP differs from the app's.
 
+## Convert
+
+- JPG/PNG are decoded by the browser and encoded to WebP by libwebp compiled
+  to WebAssembly, in a dedicated worker. PSDs are parsed in the same worker.
+- Illustrator files are rendered by pdf.js on the main thread (pdf.js parses in
+  its own worker).
+- Every runtime asset is self-hosted under `/vendor` (`scripts/copy-vendor.mjs`):
+  the libwebp `.wasm`, the pdf.js worker, standard fonts, CMaps, wasm image
+  decoders and ICC profiles. They are fetched from this origin only, which the
+  CSP (`connect-src 'self'`) enforces.
+- Outputs are Blobs in memory; ZIPs are built in the tab (`fflate`).
+
 ## Storage and memory
 
 - Images exist only as in-memory Blobs and object URLs. URLs are revoked when
@@ -63,11 +75,8 @@ File picker / drag-and-drop / paste
 - **Clear session** revokes every URL, terminates all workers (releasing their
   buffers and decoded bitmaps) and disposes the C2PA SDK.
 - `ImageBitmap`s are closed right after use. Pixel analysis caps Error Level
-  Analysis at 16 MP and decoding comparisons at 40 MP.
-- **History** is off by default. When enabled, IndexedDB stores only the file
-  name, size, SHA-256, format, dimensions, assessment and module statuses. It
-  never stores image bytes, thumbnails or metadata values.
-- `localStorage` holds only the history on/off preference and the theme.
+  Analysis at 16 MP.
+- Nothing about an image is persisted. `localStorage` holds only the theme.
 - Logs contain error messages only, never image data.
 
 ## Offline
@@ -82,7 +91,7 @@ Google's SynthID detectors are hosted services with no public API or local
 build. The SynthID module therefore offers a handoff only: after the user ticks
 an acknowledgement, two plain links open Google's SynthID Detector
 (`https://synthid.com/`, as linked from Google DeepMind's SynthID page) or the
-Gemini app in a new tab with `rel="noopener noreferrer"`. PixelProof does not
+Gemini app in a new tab with `rel="noopener noreferrer"`. SynthOff does not
 fetch, post or prefill anything; the user uploads the file to Google themselves
 and types the verdict back in. The architecture test only allows these two
 URLs, in `src/lib/inspection/synthid/index.ts`, and forbids any network call.

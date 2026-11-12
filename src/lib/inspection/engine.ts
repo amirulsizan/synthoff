@@ -42,7 +42,7 @@ export async function inspectFile(
   const format = detectFormat(head);
   if (format === "unknown") {
     throw new UnsupportedFileError(
-      "This file is not a recognised image format. PixelProof supports JPEG, PNG and WebP fully, and HEIC, AVIF, TIFF and GIF on a best-effort basis.",
+      "This file is not a recognised image format. SynthOff supports JPEG, PNG and WebP fully, and HEIC, AVIF, TIFF and GIF on a best-effort basis.",
     );
   }
   const mimeType = FORMAT_MIME[format];

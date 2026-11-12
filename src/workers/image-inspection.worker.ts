@@ -5,7 +5,6 @@
  * analysis, and posts the result back. This worker performs no network I/O.
  */
 import { inspectCore } from "@/lib/inspection/engine-core";
-import { diffPixels } from "@/lib/processing/pixel-analysis";
 import type { InspectionWorkerRequest, WorkerResponse } from "@/types/worker";
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
@@ -20,8 +19,6 @@ ctx.onmessage = async (event: MessageEvent<InspectionWorkerRequest>) => {
         post({ type: "progress", id: msg.id, step, fraction }),
       );
       post({ type: "result", id: msg.id, result });
-    } else if (msg.type === "pixel-diff") {
-      post({ type: "result", id: msg.id, result: await diffPixels(msg.a, msg.b) });
     }
   } catch (e) {
     post({ type: "error", id: msg.id, message: e instanceof Error ? e.message : String(e) });

@@ -1,0 +1,1 @@
+SynthOff: check, clean and strip AI image metadata. Runs in your browser, nothing is uploaded.

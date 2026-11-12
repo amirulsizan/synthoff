@@ -14,9 +14,9 @@ import { cn } from "@/lib/utils";
 const VERDICTS: SynthIdVerdict[] = ["created-with-google-ai", "edited-with-google-ai", "not-detected", "inconclusive"];
 
 /**
- * Opt-in handoff to Google's official SynthID checkers. PixelProof only opens
+ * Opt-in handoff to Google's official SynthID checkers. SynthOff only opens
  * a link; the user uploads the image to Google themselves and records the
- * verdict here. No image data is sent by PixelProof.
+ * verdict here. No image data is sent by SynthOff.
  */
 export function SynthIdCheck() {
   const { original, recordSynthId } = useSession();
@@ -36,7 +36,7 @@ export function SynthIdCheck() {
       <div className="space-y-2 rounded-lg border bg-muted/40 p-3 text-sm" data-testid="synthid-recorded">
         <p className="font-medium">{SYNTHID_VERDICT_LABEL[recorded.verdict]}</p>
         <p className="text-xs text-muted-foreground">
-          From {c.name} ({c.by}), recorded by you on {formatDateTime(recorded.recordedAt)}. PixelProof did not run this check and cannot confirm it.
+          From {c.name} ({c.by}), recorded by you on {formatDateTime(recorded.recordedAt)}. SynthOff did not run this check and cannot confirm it.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button size="xs" variant="outline" onClick={() => setEditing(true)}>Change result</Button>
@@ -53,7 +53,7 @@ export function SynthIdCheck() {
       <div className="space-y-1">
         <p className="text-sm font-semibold">Check with Google&apos;s official SynthID checker</p>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          SynthID can only be read by Google&apos;s own detectors, which run on Google&apos;s servers. PixelProof won&apos;t send your image anywhere. If you want this check, upload the image to Google yourself and record the answer here.
+          SynthID can only be read by Google&apos;s own detectors, which run on Google&apos;s servers. SynthOff won&apos;t send your image anywhere. If you want this check, upload the image to Google yourself and record the answer here.
         </p>
       </div>
 
@@ -61,7 +61,7 @@ export function SynthIdCheck() {
         <ShieldAlert className="mt-0.5 size-3.5 shrink-0 text-status-detected" aria-hidden />
         <div className="space-y-2">
           <p>
-            This step leaves PixelProof&apos;s local-only processing: the image you upload is handled by Google under Google&apos;s terms and privacy policy. Google may require you to sign in, and may limit how many checks you can run.
+            This step leaves SynthOff&apos;s local-only processing: the image you upload is handled by Google under Google&apos;s terms and privacy policy. Google may require you to sign in, and may limit how many checks you can run.
           </p>
           <label className="flex items-center gap-2 font-medium">
             <Checkbox checked={ack} onCheckedChange={setAck} data-testid="synthid-ack" />

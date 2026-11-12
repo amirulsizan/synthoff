@@ -3,7 +3,7 @@ import { toHex } from "@/lib/processing/bytes";
 
 export async function sha256Hex(data: Uint8Array | ArrayBuffer | Blob): Promise<string> {
   if (!globalThis.crypto?.subtle) {
-    throw new Error("Web Crypto is unavailable. PixelProof must be served over HTTPS or from localhost.");
+    throw new Error("Web Crypto is unavailable. SynthOff must be served over HTTPS or from localhost.");
   }
   let buf: ArrayBuffer | Uint8Array<ArrayBuffer>;
   if (data instanceof Blob) buf = await data.arrayBuffer();

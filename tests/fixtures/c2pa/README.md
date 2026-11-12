@@ -9,7 +9,7 @@ only by the end-to-end tests to exercise real manifest validation in the browser
 | `C.jpg` | Valid, embedded C2PA manifest (created) |
 | `CA.jpg` | Valid manifest with an ingredient |
 | `E-sig-CA.jpg` | Manifest whose claim signature fails validation |
-| `cloud.jpg` | References a **remote** manifest; used to prove PixelProof never fetches it |
+| `cloud.jpg` | References a **remote** manifest; used to prove SynthOff never fetches it |
 
 To refresh them:
 

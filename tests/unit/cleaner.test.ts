@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanImage } from "@/lib/metadata-cleaner";
 import { DEFAULT_CLEAN_OPTIONS, type CleanOptions } from "@/lib/metadata-cleaner/options";
+import { disruptedSize, jitterPixels } from "@/lib/metadata-cleaner/pixel-disruption";
 import { inspectCore } from "@/lib/inspection/engine-core";
 import { buildSegment, parseJpeg, XMP_EXT_SIG } from "@/lib/processing/containers/jpeg";
 import { concatBytes, encodeLatin1 } from "@/lib/processing/bytes";
@@ -210,5 +211,54 @@ describe("metadata cleaner", () => {
 
   it("rejects unsupported formats with a clear error", async () => {
     await expect(cleanImage(new TextEncoder().encode("GIF89a\x01\x00\x01\x00\x00\x00\x00\x00"), opts({}), { hasC2pa: false })).rejects.toThrow(/JPEG, PNG and WebP/);
+  });
+});
+
+describe("pixel disruption", () => {
+  const seeded = (seed: number) => () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  };
+
+  it("shrinks each side by 0.1%, truncating, never below one pixel", () => {
+    expect(disruptedSize(1024, 2000)).toEqual({ width: 1022, height: 1998 });
+    expect(disruptedSize(1, 1)).toEqual({ width: 1, height: 1 });
+  });
+
+  it("shifts about 5% of pixels by exactly one level and leaves alpha alone", () => {
+    const n = 100_000;
+    const before = new Uint8ClampedArray(n * 4).fill(128);
+    const after = before.slice();
+    const touched = jitterPixels(after, seeded(7));
+    expect(touched / n).toBeGreaterThan(0.04);
+    expect(touched / n).toBeLessThan(0.06);
+    let changed = 0;
+    for (let i = 0; i < after.length; i += 4) {
+      const d = [0, 1, 2].map((c) => Math.abs(after[i + c] - before[i + c]));
+      if (d.some(Boolean)) {
+        changed++;
+        expect(d).toEqual([1, 1, 1]);
+      }
+      expect(after[i + 3]).toBe(128);
+    }
+    expect(changed).toBe(touched);
+  });
+
+  it("clamps at black and white", () => {
+    const px = new Uint8ClampedArray([0, 0, 0, 255, 255, 255, 255, 255]);
+    jitterPixels(px, () => 0); // always selected, always -1
+    expect([...px]).toEqual([0, 0, 0, 255, 254, 254, 254, 255]);
+  });
+
+  it("is refused for files with Content Credentials unless removal is allowed", async () => {
+    const c2pa = buildJpeg({ jumbf: fakeJumbfApp11() });
+    await expect(cleanImage(c2pa, opts({ output: "png", pixelDisruption: true }), { hasC2pa: true })).rejects.toThrow(/Content Credentials/);
+    // With removeC2pa the guard is skipped; Node has no OffscreenCanvas, so it fails later, at encoding.
+    await expect(cleanImage(c2pa, opts({ output: "png", pixelDisruption: true, removeC2pa: true }), { hasC2pa: true })).rejects.toThrow(/OffscreenCanvas/);
+  });
+
+  it("never removes Content Credentials in the lossless path, even with removeC2pa", async () => {
+    const r = await cleanImage(buildJpeg({ jumbf: fakeJumbfApp11() }), opts({ gps: true, removeC2pa: true }), { hasC2pa: true });
+    expect((await extractMetadataBlocks(r.bytes, "jpeg")).jumbf).toHaveLength(1);
   });
 });

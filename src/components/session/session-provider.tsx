@@ -11,7 +11,6 @@ import { inspectFile, type Progress } from "@/lib/inspection/engine";
 import { disposeC2pa } from "@/lib/inspection/c2pa/reader";
 import { runCleanerWorker, terminateWorkers } from "@/lib/processing/workers";
 import type { CleanOptions, CleanResult } from "@/lib/metadata-cleaner/options";
-import { addHistory } from "@/lib/history/store";
 import { applySynthIdVerification } from "@/lib/inspection/synthid";
 import type { SynthIdVerification } from "@/types/inspection";
 
@@ -32,12 +31,9 @@ export interface CleanedImage extends LoadedImage {
   sourceKey: string;
 }
 
-export type CompareSlot = "a" | "b";
-
 interface SessionValue {
   original: LoadedImage | null;
   cleaned: CleanedImage | null;
-  compare: Record<CompareSlot, LoadedImage | null>;
   ela: boolean;
   setEla: (v: boolean) => void;
   loadOriginal: (file: File) => Promise<void>;
@@ -46,8 +42,6 @@ interface SessionValue {
   discardCleaned: () => void;
   /** Record (or clear) a SynthID result read from an official Google checker. Applies to the original and any lossless copy. */
   recordSynthId: (v: SynthIdVerification | null) => void;
-  loadCompare: (slot: CompareSlot, file: File) => Promise<void>;
-  compareSessionImages: () => void;
   clearSession: () => void;
   busy: boolean;
 }
@@ -59,13 +53,12 @@ const nextKey = () => `img-${Date.now().toString(36)}-${(keySeq += 1)}`;
 
 export function cleanedFileName(name: string, ext: string): string {
   const base = name.replace(/\.[^.]+$/, "");
-  return `${base}.pixelproof-clean.${ext}`;
+  return `${base}.synthoff-clean.${ext}`;
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [original, setOriginal] = useState<LoadedImage | null>(null);
   const [cleaned, setCleaned] = useState<CleanedImage | null>(null);
-  const [compare, setCompare] = useState<Record<CompareSlot, LoadedImage | null>>({ a: null, b: null });
   const [ela, setEla] = useState(true);
   const [busy, setBusy] = useState(false);
   const urls = useRef(new Set<string>());
@@ -122,7 +115,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const v = carry();
         const report = v ? applySynthIdVerification(inspected, v) : inspected;
         update((p) => ({ ...p, status: "ready", report, progress: undefined }));
-        addHistory(report).catch(() => undefined);
         return report;
       } catch (e) {
         if (epoch.current === ep) {
@@ -224,26 +216,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setCleaned(null);
   }, [cleaned, revoke]);
 
-  const loadCompare = useCallback(
-    async (slot: CompareSlot, file: File) => {
-      const ep = epoch.current;
-      revoke(compare[slot]);
-      const img: LoadedImage = { key: nextKey(), name: file.name || `image-${slot}`, blob: file, url: makeUrl(file), status: "inspecting" };
-      setCompare((c) => ({ ...c, [slot]: img }));
-      await runInspect(img, (fn) => setCompare((c) => (c[slot]?.key === img.key ? { ...c, [slot]: fn(c[slot]!) } : c)), ep);
-    },
-    [compare, makeUrl, revoke, runInspect],
-  );
-
-  const compareSessionImages = useCallback(() => {
-    // Copies are snapshots and are not updated later, so only finished inspections can be compared.
-    if (original?.status !== "ready" || cleaned?.status !== "ready") return;
-    const copy = (img: LoadedImage): LoadedImage => ({ ...img, key: nextKey(), url: makeUrl(img.blob) });
-    revoke(compare.a);
-    revoke(compare.b);
-    setCompare({ a: copy(original), b: copy(cleaned) });
-  }, [original, cleaned, compare, makeUrl, revoke]);
-
   const clearSession = useCallback(() => {
     epoch.current += 1;
     inFlight.current = 0;
@@ -253,7 +225,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     urls.current.clear();
     setOriginal(null);
     setCleaned(null);
-    setCompare({ a: null, b: null });
     setBusy(false);
     terminateWorkers();
     disposeC2pa();
@@ -271,10 +242,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<SessionValue>(
     () => ({
-      original, cleaned, compare, ela, setEla, loadOriginal, reinspectOriginal, clean, discardCleaned, recordSynthId,
-      loadCompare, compareSessionImages, clearSession, busy,
+      original, cleaned, ela, setEla, loadOriginal, reinspectOriginal, clean, discardCleaned, recordSynthId, clearSession, busy,
     }),
-    [original, cleaned, compare, ela, loadOriginal, reinspectOriginal, clean, discardCleaned, recordSynthId, loadCompare, compareSessionImages, clearSession, busy],
+    [original, cleaned, ela, loadOriginal, reinspectOriginal, clean, discardCleaned, recordSynthId, clearSession, busy],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

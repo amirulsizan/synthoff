@@ -32,7 +32,7 @@ export function InvestigationPanel({ report }: { report: InspectionReport }) {
         <h2 className="text-lg font-semibold tracking-tight">Why did Facebook label my image as AI?</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">{META_SIGNALS_STATEMENT}</p>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          PixelProof can show which of those signals are present in <em>this file</em>. It cannot see what the platform received, which signal it acted on, or any invisible watermark.
+          SynthOff can show which of those signals are present in <em>this file</em>. It cannot see what the platform received, which signal it acted on, or any invisible watermark.
         </p>
       </div>
 

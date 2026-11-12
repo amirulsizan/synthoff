@@ -5,7 +5,7 @@
  * - "original" output: lossless container rewrite (JPEG/PNG/WebP).
  * - jpeg/png/webp output: re-encode pixels with OffscreenCanvas. Refused when
  *   the file carries Content Credentials, because re-encoding would discard
- *   the signed provenance record.
+ *   the signed provenance record, unless `removeC2pa` is set (Synth Off).
  */
 import type { ImageFormat } from "@/types/inspection";
 import { detectFormat, FORMAT_MIME } from "@/lib/processing/format";
@@ -14,6 +14,7 @@ import { parsePng } from "@/lib/processing/containers/png";
 import { parseWebp } from "@/lib/processing/containers/webp";
 import { cleanJpegBytes, cleanPngBytes, cleanWebpBytes, type FormatCleanOutput } from "./formats";
 import type { CleanOptions, CleanResult } from "./options";
+import { disruptedSize, jitterPixels } from "./pixel-disruption";
 
 export class CleanError extends Error {}
 
@@ -26,12 +27,12 @@ export async function cleanImage(
 ): Promise<CleanResult> {
   const format = detectFormat(input);
   if (options.output !== "original") {
-    if (context.hasC2pa) {
+    if (context.hasC2pa && !options.removeC2pa) {
       throw new CleanError(
-        "This file carries Content Credentials. Converting it would discard the signed provenance record, so PixelProof only offers the lossless option for this file.",
+        "This file carries Content Credentials. Converting it would discard the signed provenance record, so the Metadata Cleaner only offers the lossless option for this file. Synth Off can remove the credentials if that is what you want.",
       );
     }
-    return reencode(input, format, options);
+    return reencode(input, format, options, context.hasC2pa);
   }
   // Work on a copy so the caller's buffer is guaranteed untouched.
   const bytes = input.slice();
@@ -77,7 +78,7 @@ function verifyContainer(bytes: Uint8Array, format: ImageFormat): void {
   }
 }
 
-async function reencode(input: Uint8Array, format: ImageFormat, o: CleanOptions): Promise<CleanResult> {
+async function reencode(input: Uint8Array, format: ImageFormat, o: CleanOptions, hadC2pa = false): Promise<CleanResult> {
   if (typeof createImageBitmap !== "function" || typeof OffscreenCanvas !== "function") {
     throw new CleanError("Format conversion needs OffscreenCanvas, which this browser does not support.");
   }
@@ -90,14 +91,21 @@ async function reencode(input: Uint8Array, format: ImageFormat, o: CleanOptions)
     throw new CleanError("Your browser could not decode this image for conversion.");
   }
   try {
-    const canvas = new OffscreenCanvas(bmp.width, bmp.height);
+    const disrupt = o.pixelDisruption;
+    const { width, height } = disrupt ? disruptedSize(bmp.width, bmp.height) : bmp;
+    const canvas = new OffscreenCanvas(width, height);
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new CleanError("2D canvas unavailable.");
     if (target === "jpeg") {
       ctx.fillStyle = "#ffffff"; // JPEG has no alpha; flatten onto white
-      ctx.fillRect(0, 0, bmp.width, bmp.height);
+      ctx.fillRect(0, 0, width, height);
     }
-    ctx.drawImage(bmp, 0, 0);
+    ctx.drawImage(bmp, 0, 0, width, height);
+    if (disrupt) {
+      const pixels = ctx.getImageData(0, 0, width, height);
+      jitterPixels(pixels.data);
+      ctx.putImageData(pixels, 0, 0);
+    }
     const mime = FORMAT_MIME[target];
     const outBlob = await canvas.convertToBlob({ type: mime, quality: target === "png" ? undefined : o.quality });
     if (outBlob.type !== mime) {
@@ -110,12 +118,21 @@ async function reencode(input: Uint8Array, format: ImageFormat, o: CleanOptions)
       extension: EXT[target],
       actions: [
         { category: "Re-encode", description: `Re-encoded pixels as ${target.toUpperCase()}${target === "png" ? " (lossless)" : ` at quality ${Math.round(o.quality * 100)}`}` },
-        { category: "Re-encode", description: "All metadata was dropped by re-encoding, regardless of the categories selected" },
+        { category: "Re-encode", description: "All metadata was dropped by re-encoding" },
+        ...(hadC2pa ? [{ category: "C2PA", description: "Removed Content Credentials (C2PA manifest store)" }] : []),
+        ...(disrupt
+          ? [
+              { category: "Pixels", description: "Applied pattern disruption" },
+            ]
+          : []),
       ],
-      preserved: [`Pixel dimensions (${bmp.width}×${bmp.height}, orientation applied)`],
+      preserved: disrupt ? ["Orientation (applied to the pixels)"] : [`Pixel dimensions (${bmp.width}×${bmp.height}, orientation applied)`],
       warnings: [
         "Re-encoding creates new pixel data. Colours are converted to sRGB and colour profiles are not kept.",
-        "Re-encoding is not a watermark-removal step. Invisible pixel watermarks such as SynthID are designed to survive re-encoding, and PixelProof does not attempt to remove them.",
+        ...(hadC2pa ? ["The Content Credentials in the original were not carried over. Keep the original if you need its signed provenance record."] : []),
+        disrupt
+          ? "Pixel disruption is a very small change and its effect on invisible watermarks is unverified. SynthID is designed to survive resizing, noise and re-compression far stronger than this, and SynthOff cannot check the result on your device. Use the SynthID module to check the cleaned copy with Google's detector."
+          : "Re-encoding is not a watermark-removal step. Invisible pixel watermarks such as SynthID are designed to survive re-encoding.",
         ...(target === "jpeg" ? ["Transparent areas were flattened onto white because JPEG has no transparency."] : []),
       ],
       lossless: false,

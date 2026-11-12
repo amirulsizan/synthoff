@@ -7,10 +7,10 @@
  *
  * Google's detectors are proprietary and hosted: the public SynthID Detector
  * portal and the Gemini app. Neither runs locally or offers a public API, so
- * PixelProof cannot check the watermark on-device. Instead it offers an
+ * SynthOff cannot check the watermark on-device. Instead it offers an
  * opt-in handoff: the user uploads the image to Google's official checker
  * themselves, then records the verdict here. That result is always labelled
- * as user-reported. PixelProof never sends the image anywhere, never infers a
+ * as user-reported. SynthOff never sends the image anywhere, never infers a
  * result from metadata, and never produces a confidence score.
  *
  * If an official, locally running detector becomes available, implement
@@ -45,7 +45,7 @@ export interface SynthIdDetector {
 export const SYNTHID_DETECTORS: SynthIdDetector[] = [];
 
 /**
- * Official checkers. The user opens these links in a new tab. PixelProof never
+ * Official checkers. The user opens these links in a new tab. SynthOff never
  * fetches them or sends them an image. The SynthID Detector URL is the one
  * linked from Google DeepMind's SynthID page.
  */
@@ -65,7 +65,7 @@ export const OFFICIAL_SYNTHID_CHECKERS: Record<SynthIdChecker, { name: string; b
 };
 
 export const SYNTHID_EXPLANATION =
-  "SynthID is an invisible watermark that Google embeds in the pixels of content generated or edited by some of its AI models. It is not stored in EXIF, IPTC, XMP or Content Credentials, so inspecting metadata can neither detect it nor rule it out. Google's detectors are hosted services and do not run locally, so PixelProof cannot check for the watermark on your device. You can check it yourself with Google's official SynthID Detector or the Gemini app and record the result here.";
+  "SynthID is an invisible watermark that Google embeds in the pixels of content generated or edited by some of its AI models. It is not stored in EXIF, IPTC, XMP or Content Credentials, so inspecting metadata can neither detect it nor rule it out. Google's detectors are hosted services and do not run locally, so SynthOff cannot check for the watermark on your device. You can check it yourself with Google's official SynthID Detector or the Gemini app and record the result here.";
 
 export const SYNTHID_VERDICT_LABEL: Record<SynthIdVerdict, string> = {
   "created-with-google-ai": "SynthID found: made with Google AI",
@@ -96,12 +96,12 @@ export function inspectSynthId(otherFindings: Finding[]): ModuleResult {
     status: "unavailable",
     state: "Verification unavailable on this device",
     summary:
-      "SynthID can only be checked with Google's hosted detectors, so PixelProof did not check it. This is neither a positive nor a negative result. You can check it with Google's official SynthID Detector and record the result below.",
+      "SynthID can only be checked with Google's hosted detectors, so SynthOff did not check it. This is neither a positive nor a negative result. You can check it with Google's official SynthID Detector and record the result below.",
     findings,
     fields: [],
     limitations: [
       SYNTHID_EXPLANATION,
-      "Removing or editing metadata does not affect a pixel watermark. PixelProof does not remove, alter or test watermarks.",
+      "Removing or editing metadata does not affect a pixel watermark, and SynthOff cannot test for one on your device.",
     ],
     details: { detectorsRegistered: SYNTHID_DETECTORS.length, verification: null },
   };
@@ -146,7 +146,7 @@ export function synthIdWithVerification(base: ModuleResult, v: SynthIdVerificati
     status: v.verdict === "not-detected" ? "not-detected" : v.verdict === "inconclusive" ? "inconclusive" : "detected",
     state: `Checked with ${checker.name} · result entered by you`,
     summary:
-      "This result comes from Google's official checker, as recorded by you. PixelProof did not run the check itself and cannot confirm it.",
+      "This result comes from Google's official checker, as recorded by you. SynthOff did not run the check itself and cannot confirm it.",
     findings: [finding, ...contextFindings],
     fields: [
       { group: "External verification", key: "Checker", value: `${checker.name} (${checker.by})` },

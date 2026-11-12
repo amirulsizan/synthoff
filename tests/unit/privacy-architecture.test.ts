@@ -43,12 +43,19 @@ describe("local-processing architecture", () => {
     // Official SynthID checkers: links the user opens in a new tab. They are
     // only ever used as <a href>, never fetched (enforced by the next test).
     const userOpenedLinks = ["https://synthid.com/", "https://gemini.google.com/"];
+    // Footer credits: plain links in lib/site.ts, also never fetched.
+    const creditLinks = ["https://amirulsizan.com/", "https://bongowiki.com/"];
     for (const f of files) {
       const text = readFileSync(f, "utf8").replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, "");
       const urls = text.match(/https?:\/\/[^\s"'`)]+/g) ?? [];
       // Namespace URIs and vocabulary identifiers are identifiers, not endpoints.
-      const endpoints = urls.filter((u) => !/(ns\.adobe\.com|purl\.org|w3\.org|iptc\.org|cipa\.jp|useplus\.org|gimp\.org|tc260\.org\.cn|c2pa\.org|ns\.google\.com|cv\.iptc\.org)/.test(u));
-      expect(endpoints.filter((u) => !userOpenedLinks.includes(u)), f).toEqual([]);
+      const endpoints = urls.filter((u) => !/(ns\.adobe\.com|purl\.org|w3\.org|iptc\.org|cipa\.jp|useplus\.org|gimp\.org|tc260\.org\.cn|c2pa\.org|ns\.google\.com|cv\.iptc\.org|schema\.org)/.test(u))
+        // The site's own public URL comes from the build environment; localhost is the dev fallback.
+        .filter((u) => !u.includes("${") && !/^http:\/\/localhost[:/]/.test(u));
+      expect(endpoints.filter((u) => !userOpenedLinks.includes(u) && !creditLinks.includes(u)), f).toEqual([]);
+      if (endpoints.some((u) => creditLinks.includes(u))) {
+        expect(f.endsWith(join("lib", "site.ts")), `${f} may not reference credit links`).toBe(true);
+      }
       if (endpoints.some((u) => userOpenedLinks.includes(u))) {
         expect(f.endsWith(join("synthid", "index.ts")), `${f} may not reference external checkers`).toBe(true);
       }

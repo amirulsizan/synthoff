@@ -38,7 +38,7 @@ function emit(e: NetworkEvent) {
 
 export class BlockedRequestError extends Error {
   constructor(reason: string, url: string) {
-    super(`PixelProof blocked a network request (${reason}): ${url}`);
+    super(`SynthOff blocked a network request (${reason}): ${url}`);
   }
 }
 

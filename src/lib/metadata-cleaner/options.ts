@@ -18,6 +18,16 @@ export interface CleanOptions {
   output: OutputFormat;
   /** 0 to 1, used for lossy re-encoding only. */
   quality: number;
+  /**
+   * Re-encode only: downscale by 0.1% and jitter about 5% of pixels by ±1.
+   * Ignored for the lossless "original" output.
+   */
+  pixelDisruption: boolean;
+  /**
+   * Re-encode only: allow processing a file that carries Content Credentials,
+   * which re-encoding drops. Used by Synth Off; the Metadata Cleaner never sets it.
+   */
+  removeC2pa: boolean;
 }
 
 export const DEFAULT_CLEAN_OPTIONS: CleanOptions = {
@@ -30,10 +40,12 @@ export const DEFAULT_CLEAN_OPTIONS: CleanOptions = {
   comments: false,
   output: "original",
   quality: 0.92,
+  pixelDisruption: false,
+  removeC2pa: false,
 };
 
 export interface CleanCategoryInfo {
-  key: keyof Omit<CleanOptions, "output" | "quality">;
+  key: keyof Omit<CleanOptions, "output" | "quality" | "pixelDisruption" | "removeC2pa">;
   label: string;
   description: string;
 }

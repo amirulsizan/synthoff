@@ -14,7 +14,7 @@ import { buildExif, buildIptcIrb, buildJpeg, buildPng, buildWebp, buildXmp, fake
 
 const ALL: CleanOptions = {
   gps: true, author: true, exif: false, xmpExtras: true, xmpAll: false, iptc: true, comments: true,
-  output: "original", quality: 0.9,
+  output: "original", quality: 0.9, pixelDisruption: false, removeC2pa: false,
 };
 
 function rng(seed: number) {

@@ -54,7 +54,7 @@ export const FORMAT_LABEL: Record<ImageFormat, string> = {
   unknown: "Unknown",
 };
 
-/** Formats whose metadata containers PixelProof fully parses. */
+/** Formats whose metadata containers SynthOff fully parses. */
 export const FULLY_SUPPORTED: ImageFormat[] = ["jpeg", "png", "webp"];
 /** Formats the metadata cleaner can rewrite losslessly. */
 export const CLEANABLE: ImageFormat[] = ["jpeg", "png", "webp"];

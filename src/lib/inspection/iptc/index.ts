@@ -37,7 +37,7 @@ export function digitalSourceFinding(value: string, source: string, signed = fal
       kind: "possibly-ai",
       label: "Unrecognised digital source type",
       value,
-      explanation: "The value is not in the IPTC or C2PA vocabularies PixelProof knows, so its meaning cannot be determined.",
+      explanation: "The value is not in the IPTC or C2PA vocabularies SynthOff knows, so its meaning cannot be determined.",
       source,
       signed,
     };

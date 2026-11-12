@@ -1,5 +1,5 @@
 /*
- * PixelProof service worker: offline support for the app shell.
+ * SynthOff service worker: offline support for the app shell.
  *
  * Only same-origin GET requests for the app's own files are cached.
  * It never sees image data: images are read with the File API and never
@@ -9,10 +9,10 @@
 const BUILD_ID = "dev";
 const BUILD_ASSETS = [/*__BUILD_ASSETS__*/];
 
-const CACHE = `pixelproof-${BUILD_ID}`;
+const CACHE = `synthoff-${BUILD_ID}`;
 const BASE = new URL(self.registration.scope).pathname; // "/" or "/<basePath>/"
 const PRECACHE = [
-  "", "inspect/", "cleaner/", "compare/", "privacy/", "vendor/c2pa/c2pa_bg.wasm", "icon.svg",
+  "", "cleaner/", "inspect/", "convert/", "about/", "privacy/", "vendor/c2pa/c2pa_bg.wasm", "vendor/webp/webp_enc_simd.wasm", "vendor/webp/webp_enc.wasm", "vendor/pdfjs/pdf.worker.min.mjs", "icon.svg", "manifest.webmanifest",
   ...BUILD_ASSETS,
 ].map((p) => BASE + p);
 

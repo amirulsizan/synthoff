@@ -94,7 +94,7 @@ export function inspectXmp(ctx: InspectionContext): ModuleResult {
       label: "Content Credentials reference",
       value: provenanceRef,
       explanation:
-        "dcterms:provenance points to a C2PA manifest. PixelProof never fetches remote manifests, to keep everything on your device.",
+        "dcterms:provenance points to a C2PA manifest. SynthOff never fetches remote manifests, to keep everything on your device.",
       source: "XMP · dcterms:provenance",
     });
   }

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, RefreshCw } from "lucide-react";
+import { ArrowRight, BadgeCheck, Eraser, FileSearch, FingerprintPattern, Lock, RefreshCw, ScanSearch } from "lucide-react";
+import { ToolIntro } from "@/components/layout/tool-intro";
 import { DropZone } from "@/components/uploader/drop-zone";
 import { useSession } from "@/components/session/session-provider";
 import { ImagePreview } from "@/components/image-preview/image-preview";
@@ -17,7 +18,9 @@ import { ExportButtons } from "@/components/report/export-buttons";
 import { ErrorBoundary } from "@/components/layout/error-boundary";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/layout/page-header";
+import { CurrentFile } from "@/components/uploader/current-file";
 import { Switch } from "@/components/ui/switch";
 
 export default function InspectPage() {
@@ -26,29 +29,33 @@ export default function InspectPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Inspect Image</h1>
-          <p className="text-sm text-muted-foreground">Six modules check the file separately. Each one lists what it found and anything it couldn&apos;t check.</p>
-        </div>
-        {report && <ExportButtons report={report} />}
-      </header>
+      <PageHeader
+        icon={ScanSearch}
+        title="Inspect Image"
+        description="See what an image says about itself: Content Credentials, IPTC, EXIF, XMP and generator traces, checked separately and explained in plain language."
+        actions={report && <ExportButtons report={report} />}
+      />
 
       {!original && (
-        <DropZone acceptPaste onFile={(f) => void loadOriginal(f)} />
+        <>
+          <DropZone acceptPaste onFile={(f) => void loadOriginal(f)} />
+          <ToolIntro
+            heading="How SynthOff inspects an image"
+            points={[
+              { icon: BadgeCheck, title: "Content Credentials (C2PA)", text: "Validates signed C2PA manifests with the official SDK and shows the signer, edit actions and any AI-generation claim." },
+              { icon: FileSearch, title: "IPTC, EXIF and XMP", text: "Reads the IPTC Digital Source Type, camera and software fields, editing history and generator parameters, and explains what each one means." },
+              { icon: Lock, title: "Private by design", text: "The file is read inside your browser. Nothing is uploaded, and a strict security policy blocks connections to other servers." },
+            ]}
+          />
+        </>
       )}
 
       {original && (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <div className="space-y-4">
             <ImagePreview url={original.url} alt={`Preview of ${original.name}`} />
-            {report && (
-              <div className="rounded-xl border bg-card p-4">
-                <FileInfoList file={report.file} />
-              </div>
-            )}
-            <DropZone compact title="Inspect another image" hint="Drop or click to replace" onFile={(f) => void loadOriginal(f)} disabled={busy} />
-            <label className="flex items-center justify-between gap-3 rounded-lg border bg-card px-3 py-2 text-xs">
+            <CurrentFile image={original} onReplace={(f) => void loadOriginal(f)} disabled={busy} />
+            <label className="flex items-center justify-between gap-3 rounded-xl border bg-card px-3 py-2.5 text-xs">
               <span>
                 <span className="font-medium">Error Level Analysis</span>
                 <span className="block text-muted-foreground">JPEG only. Re-saves the image locally to visualise compression differences.</span>
@@ -77,6 +84,11 @@ export default function InspectPage() {
                 <AssessmentCard report={report} />
               </ErrorBoundary>
             )}
+            {report && (
+              <div className="rounded-xl border bg-card p-4">
+                <FileInfoList file={report.file} />
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -92,7 +104,7 @@ export default function InspectPage() {
           <TabsContent value="results" className="space-y-3">
             {report.modules.map((m) => (
               <ErrorBoundary key={m.id} label={m.title}>
-                <ModuleCard result={m} defaultOpen={m.status === "detected" || m.status === "inconclusive" || m.id === "synthid"} extra={m.id === "synthid" ? <SynthIdCheck /> : undefined} />
+                <ModuleCard result={m} defaultOpen={m.status === "detected" || m.status === "inconclusive"} extra={m.id === "synthid" ? <SynthIdCheck /> : undefined} />
               </ErrorBoundary>
             ))}
           </TabsContent>
@@ -115,13 +127,23 @@ export default function InspectPage() {
       )}
 
       {report && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
-          <div>
-            <p className="text-sm font-medium">Prepare a copy for publishing</p>
-            <p className="text-xs text-muted-foreground">Remove location, personal or unnecessary metadata from a separate file. The original stays unchanged.</p>
+        <section className="space-y-3">
+          <h2 className="text-sm font-semibold">Next step</h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {[
+              { href: "/", icon: FingerprintPattern, title: "Synth Off", text: "Strip every piece of metadata, Content Credentials included, and subtly disrupt the pixels." },
+              { href: "/cleaner", icon: Eraser, title: "Metadata cleaner", text: "Remove only what you choose, losslessly. Content Credentials are kept." },
+            ].map(({ href, icon: Icon, title, text }) => (
+              <Link key={href} href={href} className="group flex items-start gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20 hover:bg-accent/40">
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg border bg-background"><Icon className="size-4" aria-hidden /></span>
+                <span className="min-w-0 flex-1 space-y-0.5">
+                  <span className="flex items-center gap-1.5 text-sm font-medium">{title} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
+                  <span className="block text-xs leading-relaxed text-muted-foreground">{text}</span>
+                </span>
+              </Link>
+            ))}
           </div>
-          <Link href="/cleaner" className={buttonVariants({ size: "sm" })}>Metadata cleaner <ArrowRight /></Link>
-        </div>
+        </section>
       )}
     </div>
   );

@@ -26,7 +26,7 @@ export function Providers({ children }: { children: ReactNode }) {
         <SessionProvider>
           {children}
           <ServiceWorkerRegistration />
-          <Toaster position="bottom-right" />
+          <Toaster position="bottom-right" mobileOffset={{ bottom: 84 }} />
         </SessionProvider>
       </TooltipProvider>
     </ThemeProvider>

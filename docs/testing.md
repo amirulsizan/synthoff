@@ -66,6 +66,6 @@ shipping binary files of unknown origin:
   re-encoding. Removing AI declarations shows a disclosure notice.
 - A recorded SynthID result survives "Re-run" and carries over to a lossless
   cleaned copy, without being reported as a removed declaration.
-- Recording a SynthID result from Google's checker updates the module, assessment and investigation, with no network request made by PixelProof.
+- Recording a SynthID result from Google's checker updates the module, assessment and investigation, with no network request made by SynthOff.
 - Clear session resets the workspace.
 - The app works offline after the first visit.

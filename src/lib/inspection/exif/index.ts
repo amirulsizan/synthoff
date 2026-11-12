@@ -155,7 +155,7 @@ export function inspectExif(ctx: InspectionContext): ModuleResult {
       status: unsupported ? "unsupported" : "not-detected",
       state: unsupported ? "Format not structurally supported" : "No EXIF block",
       summary: unsupported
-        ? "PixelProof does not parse EXIF for this format."
+        ? "SynthOff does not parse EXIF for this format."
         : "The file contains no EXIF data. Many export tools and social platforms strip EXIF, so its absence says nothing about origin.",
       findings: [],
       fields: [],

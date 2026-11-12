@@ -85,4 +85,6 @@ writeFileSync(
   swPath,
   sw.replace("/*__BUILD_ASSETS__*/", assets.map((a) => JSON.stringify(a)).join(",")).replace('const BUILD_ID = "dev";', `const BUILD_ID = "${buildId}";`),
 );
+const sitemapLine = readFileSync(join(out, "robots.txt"), "utf8").match(/^Sitemap: (.*)$/m);
+console.log(sitemapLine ? `[postbuild] SEO: sitemap at ${sitemapLine[1]}` : "[postbuild] SEO: robots.txt disallows indexing (non-production build)");
 console.log(`[postbuild] CSP hoisted in ${count} HTML files; wrote _headers and serve.json; precache ${assets.length} assets (build ${buildId})`);

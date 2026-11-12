@@ -1,5 +1,5 @@
 /**
- * Core types for the PixelProof inspection engine.
+ * Core types for the SynthOff inspection engine.
  *
  * Vocabulary matters here. A module's `status` describes whether an
  * AI-origin *signal* was observed by that module. It never says whether an
@@ -161,7 +161,7 @@ export type InvestigationCode =
   | "synthid-checked-externally"
   | "inconclusive";
 
-/** Official SynthID checkers PixelProof can hand off to (user-initiated only). */
+/** Official SynthID checkers SynthOff can hand off to (user-initiated only). */
 export type SynthIdChecker = "synthid-detector" | "gemini";
 
 /** The verdict a user reads from an official Google checker and records here. */

@@ -102,7 +102,7 @@ export async function generatePdfReport(report: InspectionReport): Promise<Blob>
   doc.setFont("helvetica", "bold");
   doc.setFontSize(20);
   doc.setTextColor(20, 20, 20);
-  doc.text("PixelProof Inspection Report", M, y + 20);
+  doc.text("SynthOff Inspection Report", M, y + 20);
   y += 30;
   text("Locally generated image forensics and metadata inspection report", { size: 10, color: [110, 110, 110], gap: 8 });
 
@@ -111,7 +111,7 @@ export async function generatePdfReport(report: InspectionReport): Promise<Blob>
     ["Date and time", new Date(report.createdAt).toLocaleString() + ` (${report.createdAt})`],
     ["Original filename", report.file.name],
     ["SHA-256", report.file.sha256],
-    ["Engine version", `PixelProof ${report.engineVersion}`],
+    ["Engine version", `SynthOff ${report.engineVersion}`],
   ]);
 
   heading("Image properties");
@@ -160,7 +160,7 @@ export async function generatePdfReport(report: InspectionReport): Promise<Blob>
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.5);
     doc.setTextColor(140, 140, 140);
-    doc.text(pdfSafe(`PixelProof - generated locally in the browser - ${report.id} - page ${i} of ${pages}`), M, H - 24);
+    doc.text(pdfSafe(`SynthOff - generated locally in the browser - ${report.id} - page ${i} of ${pages}`), M, H - 24);
   }
   return doc.output("blob");
 

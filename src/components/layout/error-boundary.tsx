@@ -19,7 +19,7 @@ export class ErrorBoundary extends Component<Props, { error: Error | null }> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     // Log the error message only, never image data.
-    console.error(`[PixelProof] ${this.props.label ?? "Panel"} failed:`, error.message, info.componentStack?.split("\n")[1]);
+    console.error(`[SynthOff] ${this.props.label ?? "Panel"} failed:`, error.message, info.componentStack?.split("\n")[1]);
   }
 
   render() {
